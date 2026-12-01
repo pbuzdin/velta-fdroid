@@ -7,3 +7,4 @@
 *.apk
 *.apk.part
 /metadata/org.velta/en-US/changelogs/
+__pycache__/
