@@ -7,10 +7,11 @@ updates right after a release, without waiting for an F-Droid source build.
 
 ## Add the repository
 
-On your phone, open this link, or scan the QR code with F-Droid,
-Droid-ify or Neo Store:
+On your phone, open **[pbuzdin.github.io/velta-fdroid](https://pbuzdin.github.io/velta-fdroid/)**
+and tap **Add to F-Droid**, or scan this QR code with F-Droid, Droid-ify or
+Neo Store. The add-repo link is:
 
-**[fdroidrepos://pbuzdin.github.io/velta-fdroid/repo?fingerprint=1C2E8C4127071DA491BFBD6FA569D8A8677EC9408FFC3D3F845943A4B54D637D](fdroidrepos://pbuzdin.github.io/velta-fdroid/repo?fingerprint=1C2E8C4127071DA491BFBD6FA569D8A8677EC9408FFC3D3F845943A4B54D637D)**
+`fdroidrepos://pbuzdin.github.io/velta-fdroid/repo?fingerprint=1C2E8C4127071DA491BFBD6FA569D8A8677EC9408FFC3D3F845943A4B54D637D`
 
 <img src="fdroid-qr.png" alt="QR code for the Velta F-Droid repository" width="240">
 
