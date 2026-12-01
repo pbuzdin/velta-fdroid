@@ -1,0 +1,9 @@
+# Built output and signing material: never committed.
+/repo/
+/archive/
+/_site/
+/tmp/
+/keystore.p12
+*.apk
+*.apk.part
+/metadata/org.velta/en-US/changelogs/

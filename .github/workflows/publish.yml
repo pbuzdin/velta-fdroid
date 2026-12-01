@@ -1,0 +1,89 @@
+name: Publish F-Droid repo
+
+# Rebuilds the signed F-Droid index from the latest stable Velta releases
+# and deploys it to GitHub Pages (https://pbuzdin.github.io/velta-fdroid/repo).
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [velta-release]
+  schedule:
+    - cron: "17 4 * * *" # daily fallback if the release trigger is missing
+  push:
+    branches: [main]
+    paths: ["metadata/**", "config.yml", "icon.png", "site/**", "scripts/**", ".github/workflows/publish.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install fdroidserver
+        run: |
+          pip install --quiet fdroidserver==2.4.6
+          # apksigner from the runner's Android SDK (newest build-tools)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "$BT" >> "$GITHUB_PATH"
+          echo "build-tools: $BT"
+
+      - name: Restore signing keystore
+        env:
+          FDROID_KEYSTORE_B64: ${{ secrets.FDROID_KEYSTORE_B64 }}
+        run: |
+          test -n "$FDROID_KEYSTORE_B64" || { echo "::error::FDROID_KEYSTORE_B64 secret is missing"; exit 1; }
+          umask 077
+          printf '%s' "$FDROID_KEYSTORE_B64" | base64 -d > keystore.p12
+
+      - name: Build signed repo
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FDROID_KEYSTORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
+          FDROID_KEY_PASS: ${{ secrets.FDROID_KEY_PASS }}
+          KEEP_VERSIONS: "3"
+        run: bash scripts/build.sh
+
+      - name: Check the index
+        run: |
+          python3 - <<'PY'
+          import json, hashlib, pathlib
+          idx = json.load(open("_site/repo/index-v1.json"))
+          pkgs = idx["packages"]["org.velta"]
+          for p in pkgs:
+              h = hashlib.sha256(pathlib.Path("_site/repo", p["apkName"]).read_bytes()).hexdigest()
+              assert h == p["hash"], p["apkName"]
+              print(p["versionName"], p["versionCode"], p["apkName"], h)
+          PY
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f keystore.p12
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

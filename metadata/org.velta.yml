@@ -1,0 +1,33 @@
+# Velta for Android, published from the signed APKs on
+# https://github.com/pbuzdin/velta/releases (not built by F-Droid).
+Categories:
+  - Internet
+  - Connectivity
+License: GPL-3.0-only
+AuthorName: Pavel B
+WebSite: https://velta.cc
+SourceCode: https://github.com/pbuzdin/velta
+IssueTracker: https://github.com/pbuzdin/velta/issues
+Changelog: https://github.com/pbuzdin/velta/releases
+
+AutoName: Velta
+Name: Velta
+Summary: "Delta Chat client: end-to-end encrypted chat over email"
+Description: |-
+  Velta is a cross-platform client for the Delta Chat network. Chats are
+  end-to-end encrypted and travel over email servers, so you can talk to
+  anyone with Delta Chat or another compatible app, without a phone number.
+
+  Highlights:
+  * Fast setup on a chatmail relay, or use your own email account
+  * Groups, reactions, replies, voice messages and calls
+  * Velta Dash: send large files (up to 2 GB) peer to peer
+  * Velta Loop: local peer-to-peer chat on the same network
+  * Webxdc mini apps
+  * Encryption at rest for local data
+  * Dark, light and brutal themes with custom accents
+
+  The same app runs on Android, Windows, macOS, Linux and in the browser.
+
+  This repository ships the official signed APKs from the GitHub releases
+  (arm64 phones only). Velta also offers its own in-app update check.
